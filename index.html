@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="description" content="FitTrack — A personal fitness progress dashboard to log workouts, track goals and monitor weekly activity." />
+  <meta name="theme-color" content="#0F172A" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>FitTrack — Fitness Dashboard</title>
+
+  <!-- Favicon: SVG (modern) + PNG fallback (Safari/older) + Apple touch icon -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230F172A'/%3E%3Cpolygon points='38,4 22,34 32,34 26,60 46,26 34,26' fill='%230EA5E9'/%3E%3C/svg%3E" />
+  <link rel="alternate icon" type="image/png" sizes="32x32" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAIAAAD8GO2jAAAAeklEQVR42u3WywmAMBBF0VSgS3uwb4uzilhAAsr7jBDeYtb3IDOYth9n/3PaMoDtuocpA6BxCYCJ0wA2TgEUcRigikOAWfxtZAAkLgOow5YlLDtDVVy+hPYrUMdlS2j/G7rinwDOOPUFyh8kjjh8BXkTBhBAAAEsBXgAMIbjmPPOOE8AAAAASUVORK5CYII=" />
+  <link rel="apple-touch-icon" sizes="180x180" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAIAAAD8GO2jAAAAeklEQVR42u3WywmAMBBF0VSgS3uwb4uzilhAAsr7jBDeYtb3IDOYth9n/3PaMoDtuocpA6BxCYCJ0wA2TgEUcRigikOAWfxtZAAkLgOow5YlLDtDVVy+hPYrUMdlS2j/G7rinwDOOPUFyh8kjjh8BXkTBhBAAAEsBXgAMIbjmPPOOE8AAAAASUVORK5CYII=" />
+
+  <link rel="stylesheet" href="style.css" />
+  <!-- Google Fonts with display=swap for performance -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <!-- Chart.js pinned version for stability -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+
+  <!-- Mobile Top Bar -->
+  <header class="mobile-header" role="banner">
+    <div class="mobile-logo">&#9889; FitTrack</div>
+    <button class="hamburger" id="hamburgerBtn" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="sidebar">
+      <span aria-hidden="true"></span>
+      <span aria-hidden="true"></span>
+      <span aria-hidden="true"></span>
+    </button>
+  </header>
+
+  <div class="layout">
+
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar" aria-label="Main navigation">
+      <div class="sidebar-logo" aria-hidden="true">&#9889; FitTrack</div>
+      <nav class="sidebar-nav" role="navigation" aria-label="Dashboard sections">
+        <a href="#section-dashboard" class="nav-item active" data-section="dashboard" aria-current="page">
+          <span class="nav-icon" aria-hidden="true">&#128202;</span> Dashboard
+        </a>
+        <a href="#section-workouts" class="nav-item" data-section="workouts">
+          <span class="nav-icon" aria-hidden="true">&#127947;</span> Workouts
+        </a>
+        <a href="#section-goals" class="nav-item" data-section="goals">
+          <span class="nav-icon" aria-hidden="true">&#127919;</span> Goals
+        </a>
+        <a href="#section-profile" class="nav-item" data-section="profile">
+          <span class="nav-icon" aria-hidden="true">&#128100;</span> Profile
+        </a>
+      </nav>
+      <div class="sidebar-footer">
+        <div class="user-avatar" aria-hidden="true">JS</div>
+        <div class="user-info">
+          <div class="user-name">John Smith</div>
+          <div class="user-streak">&#128293; 12 day streak</div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Overlay for mobile (closes sidebar) -->
+    <div class="overlay" id="overlay" aria-hidden="true"></div>
+
+    <!-- Main Content -->
+    <main class="main-content" id="main-content" role="main" aria-label="Dashboard content">
+
+      <!-- SECTION: Dashboard -->
+      <section class="section active" id="section-dashboard" aria-labelledby="title-dashboard">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title" id="title-dashboard">Dashboard</h1>
+            <p class="page-subtitle">Here&#39;s your weekly summary</p>
+          </div>
+          <div class="header-date" id="currentDate" aria-live="polite"></div>
+        </div>
+
+        <!-- Summary Cards -->
+        <div class="cards-grid" role="list" aria-label="Activity summary">
+          <div class="card" role="listitem">
+            <div class="card-icon" aria-hidden="true">&#127939;</div>
+            <div class="card-info">
+              <div class="card-label">Workouts This Week</div>
+              <div class="card-value" id="totalWorkouts" aria-live="polite">0</div>
+            </div>
+            <div class="card-trend positive" id="workoutTrend" aria-live="polite">&#8593; 0 this week</div>
+          </div>
+          <div class="card" role="listitem">
+            <div class="card-icon" aria-hidden="true">&#128293;</div>
+            <div class="card-info">
+              <div class="card-label">Calories Burned</div>
+              <div class="card-value" id="totalCalories" aria-live="polite">0</div>
+            </div>
+            <div class="card-trend positive" id="calorieTrend" aria-live="polite">0 kcal</div>
+          </div>
+          <div class="card" role="listitem">
+            <div class="card-icon" aria-hidden="true">&#128095;</div>
+            <div class="card-info">
+              <div class="card-label">Steps Today</div>
+              <div class="card-value" id="totalSteps">8,240</div>
+            </div>
+            <div class="card-trend positive">&#8593; 82% of goal</div>
+          </div>
+          <div class="card" role="listitem">
+            <div class="card-icon" aria-hidden="true">&#128167;</div>
+            <div class="card-info">
+              <div class="card-label">Water Intake</div>
+              <div class="card-value" id="totalWater">1.8L</div>
+            </div>
+            <div class="card-trend neutral">&#8594; 2.5L goal</div>
+          </div>
+        </div>
+
+        <!-- Charts -->
+        <div class="charts-grid">
+          <div class="chart-card">
+            <h2 class="chart-title">Weight Progress</h2>
+            <div class="chart-wrap">
+              <canvas id="weightChart" role="img" aria-label="Line chart showing weight progress over the week"></canvas>
+            </div>
+          </div>
+          <div class="chart-card">
+            <h2 class="chart-title">Weekly Workout Duration</h2>
+            <div class="chart-wrap">
+              <canvas id="durationChart" role="img" aria-label="Bar chart showing daily workout duration this week"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Recent Activity -->
+        <div class="activity-section">
+          <h2 class="section-title">Recent Activity</h2>
+          <ul class="activity-list" id="activityList" aria-live="polite" aria-label="Recent workouts">
+            <li class="activity-empty">No workouts logged yet. Add one below!</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- SECTION: Workouts -->
+      <section class="section" id="section-workouts" aria-labelledby="title-workouts">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title" id="title-workouts">Log Workout</h1>
+            <p class="page-subtitle">Record your session</p>
+          </div>
+        </div>
+
+        <div class="form-card">
+          <form id="workoutForm" class="workout-form" novalidate>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="workoutType">Workout Type</label>
+                <select id="workoutType" name="workoutType" autocomplete="off">
+                  <option value="Running">Running</option>
+                  <option value="Cycling">Cycling</option>
+                  <option value="Swimming">Swimming</option>
+                  <option value="Weight Training">Weight Training</option>
+                  <option value="Yoga">Yoga</option>
+                  <option value="HIIT">HIIT</option>
+                  <option value="Walking">Walking</option>
+                  <option value="Other">Other</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="workoutDate">Date</label>
+                <input type="date" id="workoutDate" name="workoutDate" autocomplete="off" />
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="workoutDuration">Duration (minutes)</label>
+                <!-- type="text" + inputmode for max iOS/Android keyboard compatibility -->
+                <input type="text" inputmode="numeric" pattern="[0-9]*" id="workoutDuration" name="workoutDuration" placeholder="e.g. 45" autocomplete="off" />
+              </div>
+              <div class="form-group">
+                <label for="workoutCalories">Calories Burned</label>
+                <input type="text" inputmode="numeric" pattern="[0-9]*" id="workoutCalories" name="workoutCalories" placeholder="e.g. 350" autocomplete="off" />
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="workoutNotes">Notes (optional)</label>
+              <input type="text" id="workoutNotes" name="workoutNotes" placeholder="e.g. Morning run in the park" maxlength="200" autocomplete="off" />
+            </div>
+            <button type="submit" class="btn-primary" id="logWorkoutBtn">Log Workout</button>
+          </form>
+        </div>
+
+        <!-- All Logged Workouts Table -->
+        <div class="activity-section" style="margin-top: 2rem;">
+          <h2 class="section-title">All Logged Workouts</h2>
+          <div class="table-wrapper" role="region" aria-label="Workout history" tabindex="0">
+            <table class="workout-table" id="workoutTable">
+              <thead>
+                <tr>
+                  <th scope="col">Date</th>
+                  <th scope="col">Type</th>
+                  <th scope="col">Duration</th>
+                  <th scope="col">Calories</th>
+                  <th scope="col">Notes</th>
+                  <th scope="col">Action</th>
+                </tr>
+              </thead>
+              <tbody id="workoutTableBody" aria-live="polite">
+                <tr><td colspan="6" class="empty-table">No workouts logged yet.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION: Goals -->
+      <section class="section" id="section-goals" aria-labelledby="title-goals">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title" id="title-goals">Goals</h1>
+            <p class="page-subtitle">Track your weekly targets</p>
+          </div>
+        </div>
+
+        <div class="goals-grid">
+          <div class="goal-card">
+            <div class="goal-ring-wrapper" role="img" aria-label="Steps progress ring">
+              <svg class="goal-ring" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                <circle class="ring-bg" cx="50" cy="50" r="40"/>
+                <circle class="ring-fill steps-ring" cx="50" cy="50" r="40" id="stepsRing"/>
+              </svg>
+              <div class="ring-label" aria-hidden="true">
+                <div class="ring-percent" id="stepsPercent">82%</div>
+                <div class="ring-name">Steps</div>
+              </div>
+            </div>
+            <div class="goal-details">
+              <div class="goal-title">Daily Steps</div>
+              <div class="progress-bar-wrap">
+                <div class="progress-bar" role="progressbar" aria-valuenow="82" aria-valuemin="0" aria-valuemax="100" aria-label="Steps goal progress">
+                  <div class="progress-fill steps-fill" id="stepsBar" style="width: 82%"></div>
+                </div>
+              </div>
+              <div class="goal-numbers"><span id="stepsVal">8,240</span> / 10,000 steps</div>
+            </div>
+          </div>
+
+          <div class="goal-card">
+            <div class="goal-ring-wrapper" role="img" aria-label="Calories progress ring">
+              <svg class="goal-ring" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                <circle class="ring-bg" cx="50" cy="50" r="40"/>
+                <circle class="ring-fill calories-ring" cx="50" cy="50" r="40" id="caloriesRing"/>
+              </svg>
+              <div class="ring-label" aria-hidden="true">
+                <div class="ring-percent" id="caloriesPercent">0%</div>
+                <div class="ring-name">Calories</div>
+              </div>
+            </div>
+            <div class="goal-details">
+              <div class="goal-title">Weekly Calories</div>
+              <div class="progress-bar-wrap">
+                <div class="progress-bar" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" aria-label="Calories goal progress">
+                  <div class="progress-fill calories-fill" id="caloriesBar" style="width: 0%"></div>
+                </div>
+              </div>
+              <div class="goal-numbers"><span id="caloriesVal">0</span> / 2,500 kcal</div>
+            </div>
+          </div>
+
+          <div class="goal-card">
+            <div class="goal-ring-wrapper" role="img" aria-label="Workouts progress ring">
+              <svg class="goal-ring" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                <circle class="ring-bg" cx="50" cy="50" r="40"/>
+                <circle class="ring-fill workouts-ring" cx="50" cy="50" r="40" id="workoutsRing"/>
+              </svg>
+              <div class="ring-label" aria-hidden="true">
+                <div class="ring-percent" id="workoutsPercent">0%</div>
+                <div class="ring-name">Workouts</div>
+              </div>
+            </div>
+            <div class="goal-details">
+              <div class="goal-title">Weekly Workouts</div>
+              <div class="progress-bar-wrap">
+                <div class="progress-bar" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" aria-label="Workouts goal progress">
+                  <div class="progress-fill workouts-fill" id="workoutsBar" style="width: 0%"></div>
+                </div>
+              </div>
+              <div class="goal-numbers"><span id="workoutsVal">0</span> / 5 sessions</div>
+            </div>
+          </div>
+
+          <div class="goal-card">
+            <div class="goal-ring-wrapper" role="img" aria-label="Water intake progress ring">
+              <svg class="goal-ring" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                <circle class="ring-bg" cx="50" cy="50" r="40"/>
+                <circle class="ring-fill water-ring" cx="50" cy="50" r="40" id="waterRing"/>
+              </svg>
+              <div class="ring-label" aria-hidden="true">
+                <div class="ring-percent" id="waterPercent">72%</div>
+                <div class="ring-name">Water</div>
+              </div>
+            </div>
+            <div class="goal-details">
+              <div class="goal-title">Daily Water</div>
+              <div class="progress-bar-wrap">
+                <div class="progress-bar" role="progressbar" aria-valuenow="72" aria-valuemin="0" aria-valuemax="100" aria-label="Water goal progress">
+                  <div class="progress-fill water-fill" id="waterBar" style="width: 72%"></div>
+                </div>
+              </div>
+              <div class="goal-numbers"><span id="waterVal">1.8L</span> / 2.5L</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION: Profile -->
+      <section class="section" id="section-profile" aria-labelledby="title-profile">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title" id="title-profile">Profile</h1>
+            <p class="page-subtitle">Your personal stats</p>
+          </div>
+        </div>
+        <div class="profile-card">
+          <div class="profile-avatar" aria-hidden="true">JS</div>
+          <div class="profile-name">John Smith</div>
+          <div class="profile-badge">&#128293; 12-Day Streak</div>
+          <div class="profile-stats" role="list" aria-label="Lifetime statistics">
+            <div class="pstat" role="listitem">
+              <div class="pstat-val" id="profileTotalWorkouts" aria-live="polite">0</div>
+              <div class="pstat-label">Total Workouts</div>
+            </div>
+            <div class="pstat" role="listitem">
+              <div class="pstat-val" id="profileTotalCalories" aria-live="polite">0</div>
+              <div class="pstat-label">Total Calories</div>
+            </div>
+            <div class="pstat" role="listitem">
+              <div class="pstat-val" id="profileTotalMinutes" aria-live="polite">0</div>
+              <div class="pstat-label">Total Minutes</div>
+            </div>
+          </div>
+          <button class="btn-danger" id="clearDataBtn" type="button">Clear All Data</button>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
